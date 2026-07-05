@@ -1,30 +1,36 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// Smoke test: the app boots against a seeded in-memory database and shows
+// the Home screen with its catalog count loaded.
 
-import 'package:flutter/material.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:aamaal_nama/main.dart';
+import 'package:aamaal_nama/app/app.dart';
+import 'package:aamaal_nama/data/local/database/app_database.dart';
+import 'package:aamaal_nama/data/local/database/database_provider.dart';
+import 'package:aamaal_nama/data/local/seed/database_seeder.dart';
+import 'package:aamaal_nama/data/local/seed/ibadah_catalog_seed.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Home screen shows the seeded catalog count', (
+    WidgetTester tester,
+  ) async {
+    final database = AppDatabase.withExecutor(NativeDatabase.memory());
+    addTearDown(database.close);
+    await DatabaseSeeder(database).seedIfEmpty();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const AamaalNamaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(
+      find.text('${ibadahItemsSeed.length} ibadaat loaded from the catalog'),
+      findsOneWidget,
+    );
   });
 }

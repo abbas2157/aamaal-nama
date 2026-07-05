@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Aamaal Nama",
+  "@appTitle": {
+    "description": "The app name, shown as the window/app title."
+  },
+
+  "appTagline": "Your daily book of deeds",
+  "@appTagline": {
+    "description": "Short tagline shown on the splash/onboarding screen."
+  },
+
+  "homeTitle": "Today",
+  "@homeTitle": {
+    "description": "Title of the Home/Today screen."
+  },
+
+  "homeComingSoon": "Your daily checklist will appear here soon.",
+  "@homeComingSoon": {
+    "description": "Placeholder shown on Home before the checklist engine is built."
+  }
+}
